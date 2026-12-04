@@ -85,7 +85,7 @@ function Showcase({ ads, label }: { ads: PublicAd[]; label: string }) {
           <h2 className="text-2xl font-bold font-display sm:text-3xl text-green">Our Partners</h2>
         </div>
         <a href="/advertise" className="text-sm font-semibold no-underline text-leaf-dark font-body hover:underline">
-          Advertise with us →
+          Partner with us →
         </a>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-6">

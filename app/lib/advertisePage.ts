@@ -2,7 +2,7 @@ import { cache } from "react";
 import { prisma } from "@/app/lib/prisma";
 import { plainText } from "@/app/lib/sanitize";
 
-/** Text of the public "Advertise with Us" page, edited in Admin > Advertising > Settings. */
+/** Text of the public "Partner with Us" page, edited in Admin > Advertising > Settings. */
 export interface AdvertisePageContent {
   eyebrow: string;
   heading: string;
@@ -18,7 +18,7 @@ const KEY = "page_advertise";
 
 export const ADVERTISE_DEFAULTS: AdvertisePageContent = {
   eyebrow: "Partner With Us",
-  heading: "Advertise with Us",
+  heading: "Partner with Us",
   subtext: "Put your business in front of a proud, engaged Pakistani community in the UK, Pakistan and around the world.",
   intro:
     "Pride of Pakistan showcases outstanding Pakistanis, businesses and products. Our visitors come to be inspired, to discover Pakistani businesses and to connect with their community. Advertising with us puts your brand alongside that story.",

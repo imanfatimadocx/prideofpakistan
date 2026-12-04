@@ -13,7 +13,7 @@ const NAV = [
   { label: "Discussion Forum", href: "/discussion-forum" },
   { label: "Your Stories", href: "/your-stories" },
   { label: "Pride TV", href: "/pride-tv" },
-  { label: "Advertise", href: "/advertise" },
+  { label: "Partner with Us", href: "/advertise" },
 ];
 
 export default function Navbar() {
@@ -49,7 +49,7 @@ export default function Navbar() {
             <Image
               src="/logo-forest.png"
               alt="Pride of Pakistan"
-              className="object-contain w-auto h-11 lg:h-16"
+              className="object-contain w-auto h-11 lg:h-14 2xl:h-16"
               width={290}
               height={120}
               priority
@@ -57,12 +57,12 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden xl:flex items-center gap-0.5">
+          <div className="hidden xl:flex items-center gap-0">
             {NAV.map(({ label, href }) => (
               <Link
                 key={href}
                 href={href}
-                className={`text-[13px] font-bold px-3 py-2 rounded-md transition-all whitespace-nowrap font-body ${
+                className={`text-[13px] font-bold px-2 py-2 rounded-md transition-all whitespace-nowrap font-body ${
                   pathname === href
                     ? "text-green font-semibold bg-mint"
                     : "text-green hover:bg-mint"
@@ -72,10 +72,10 @@ export default function Navbar() {
               </Link>
             ))}
             {session ? (
-              <div className="flex items-center gap-2 ml-3">
+              <div className="flex items-center gap-1.5 ml-2">
                 <Link
                   href={dashboardHref}
-                  className={`text-[13px] font-bold px-3 py-2 rounded-md transition-all font-body ${
+                  className={`text-[13px] font-bold px-2 py-2 rounded-md transition-all whitespace-nowrap font-body ${
                     isActiveDashboard
                       ? "text-green font-semibold bg-mint"
                       : "text-green hover:bg-mint"
@@ -85,22 +85,22 @@ export default function Navbar() {
                 </Link>
                 <button
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="text-[13px] font-bold px-3 py-2 rounded-md text-green hover:bg-mint font-body transition-colors"
+                  className="text-[13px] font-bold px-2 py-2 rounded-md text-green hover:bg-mint font-body transition-colors whitespace-nowrap"
                 >
                   Sign Out
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 ml-3">
+              <div className="flex items-center gap-1.5 ml-2">
                 <Link
                   href="/login"
-                  className="text-[13px] font-bold px-3 py-2 rounded-md text-green hover:bg-mint font-body transition-colors"
+                  className="text-[13px] font-bold px-2 py-2 rounded-md text-green hover:bg-mint font-body transition-colors whitespace-nowrap"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="bg-leaf text-white rounded-md px-4 py-2.5 font-bold text-[13px] hover:bg-leaf-dark transition-colors no-underline"
+                  className="bg-leaf text-white rounded-md px-4 py-2.5 font-bold text-[13px] hover:bg-leaf-dark transition-colors no-underline whitespace-nowrap"
                 >
                   Join
                 </Link>

@@ -9,7 +9,7 @@ import AdvertiseEnquiry from "./AdvertiseEnquiry";
 export const dynamic = "force-dynamic";
 
 export const metadata = pageMeta({
-  title: "Advertise with Us",
+  title: "Partner with Us",
   description: "Advertise your business on Pride of Pakistan and reach the Pakistani community in the UK, Pakistan and worldwide.",
   path: "/advertise",
 });

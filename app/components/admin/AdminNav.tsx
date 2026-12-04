@@ -68,7 +68,7 @@ const NAV_GROUPS = [
     items: [
       { label: "Advertisements", href: "/admin/ads" },
       { label: "Ad Spaces & Settings", href: "/admin/ads/settings" },
-      { label: "Advertise with Us Page", href: "/admin/ads/advertise-page" },
+      { label: "Partner with Us Page", href: "/admin/ads/advertise-page" },
     ],
   },
   {
