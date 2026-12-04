@@ -57,6 +57,13 @@ export const AD_SIZES = {
   square: "400 × 400 px",
 };
 
+/** Width ÷ height of each poster. Ads are always shown in frames of exactly these shapes. */
+export const AD_RATIOS = {
+  desktop: 1200 / 250,
+  mobile: 600 / 300,
+  square: 1,
+};
+
 /** How many sponsor cards the showcase shows at most. */
 export const SHOWCASE_MAX = 6;
 
@@ -235,10 +242,12 @@ export async function getSlotPayload(slot: AdSlotKey): Promise<SlotPayload> {
 
   const candidates = weightedShuffle(live.filter((a) => placementsOf(a.placements).includes(slot)));
   const max = AD_SLOTS[slot].kind === "showcase" ? SHOWCASE_MAX : 1;
+  // Banners need the wide banner image; the showcase needs the square one.
+  const showcase = AD_SLOTS[slot].kind === "showcase";
   const ads = candidates
-    .slice(0, max)
     .map(toPublic)
-    .filter((a) => a.desktop || a.square);
+    .filter((a) => (showcase ? Boolean(a.square) : Boolean(a.desktop)))
+    .slice(0, max);
 
   return ads.length ? { show: "ours", ads, label: settings.label } : none;
 }
@@ -276,8 +285,6 @@ export function adData(body: Record<string, unknown>) {
   const advertiser = plainText(body.advertiser, 255);
   const imageDesktop = plainText(body.imageDesktop, 255);
   if (!advertiser) return { error: "Advertiser name is required." } as const;
-  if (!imageDesktop && !plainText(body.imageSquare, 255))
-    return { error: "Please upload at least the desktop banner (or a square image for the showcase)." } as const;
 
   const linkUrl = cleanAdLink(body.linkUrl);
   if (linkUrl === null)
@@ -285,6 +292,10 @@ export function adData(body: Record<string, unknown>) {
 
   const placements = Array.isArray(body.placements) ? [...new Set(body.placements.filter(isAdSlotKey))] : [];
   if (placements.length === 0) return { error: "Choose at least one place for the ad to appear." } as const;
+  if (placements.some((k) => AD_SLOTS[k].kind === "banner") && !imageDesktop)
+    return { error: "Banner spaces need the desktop banner (1200 × 250). Upload it, or untick the banner spaces." } as const;
+  if (placements.some((k) => AD_SLOTS[k].kind === "showcase") && !plainText(body.imageSquare, 255))
+    return { error: "The Our Partners showcase needs the square image (400 × 400). Upload it, or untick the showcase." } as const;
 
   const startsAt = parseDay(body.startsAt, false) ?? new Date();
   const endsAt = body.endsAt ? parseDay(body.endsAt, true) : null;

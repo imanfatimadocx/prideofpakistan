@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import ImageUpload from "@/app/components/admin/ImageUpload";
+import ImageSizeCheck from "./ImageSizeCheck";
 
 type SlotKey = string;
 
@@ -169,7 +170,8 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
     return c;
   }, [ads]);
   const shown = filter === "all" ? ads : ads.filter((a) => stateOf(a) === filter);
-  const previewSrc = previewMobile ? form.imageMobile || form.imageDesktop : form.imageDesktop || form.imageSquare;
+  const previewBanner = previewMobile ? form.imageMobile || form.imageDesktop : form.imageDesktop;
+  const previewFrame = previewMobile && form.imageMobile ? "aspect-[2/1]" : "aspect-[24/5]";
   const unusedOurs = form.placements.filter((k) => slots.find((s) => s.key === k)?.mode !== "ours");
 
   return (
@@ -192,9 +194,18 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <ImageUpload label="Desktop banner (1200 × 250)" value={form.imageDesktop || null} onChange={(url) => set("imageDesktop", url)} hint="Used for all banner spaces." />
-          <ImageUpload label="Mobile banner (600 × 300)" value={form.imageMobile || null} onChange={(url) => set("imageMobile", url)} hint="Optional. Phones show this instead." />
-          <ImageUpload label="Square (400 × 400)" value={form.imageSquare || null} onChange={(url) => set("imageSquare", url)} hint="For the sponsor showcase above the footer." shape="square" />
+          <div>
+            <ImageUpload label="Desktop banner (1200 × 250)" value={form.imageDesktop || null} onChange={(url) => set("imageDesktop", url)} hint="Wide banner. Needed for all banner spaces." />
+            <ImageSizeCheck src={form.imageDesktop} width={1200} height={250} />
+          </div>
+          <div>
+            <ImageUpload label="Mobile banner (600 × 300)" value={form.imageMobile || null} onChange={(url) => set("imageMobile", url)} hint="Optional. Phones show this instead of the desktop banner." />
+            <ImageSizeCheck src={form.imageMobile} width={600} height={300} />
+          </div>
+          <div>
+            <ImageUpload label="Square logo (400 × 400)" value={form.imageSquare || null} onChange={(url) => set("imageSquare", url)} hint="Needed for the Our Partners showcase above the footer." shape="square" />
+            <ImageSizeCheck src={form.imageSquare} width={400} height={400} />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -259,17 +270,32 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
           </div>
         </div>
 
-        {previewSrc && (
+        {(form.imageDesktop || form.imageSquare) && (
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <span className={labelCls + " mb-0"}>Preview</span>
+              <span className={labelCls + " mb-0"}>Preview (exactly as shown on the website)</span>
               <button type="button" onClick={() => setPreviewMobile(false)} className={`text-xs font-semibold font-body ${!previewMobile ? "text-green underline" : "text-ink-muted"}`}>Desktop</button>
               <button type="button" onClick={() => setPreviewMobile(true)} className={`text-xs font-semibold font-body ${previewMobile ? "text-green underline" : "text-ink-muted"}`}>Mobile</button>
             </div>
-            <div className={`p-4 border rounded-xl bg-cream border-border ${previewMobile ? "max-w-[360px]" : ""}`}>
-              <p className="mb-1.5 text-[10px] font-semibold tracking-[.14em] uppercase text-ink-muted font-body">Sponsored</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={previewSrc} alt="" className="block w-full h-auto border rounded-xl border-border" />
+            <div className={`p-4 space-y-5 border rounded-xl bg-cream border-border ${previewMobile ? "max-w-[360px]" : ""}`}>
+              {previewBanner && (
+                <div>
+                  <p className="mb-1.5 text-[10px] font-semibold tracking-[.14em] uppercase text-ink-muted font-body">Banner</p>
+                  <div className={`w-full overflow-hidden bg-white border rounded-xl border-border ${previewFrame}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={previewBanner} alt="" className="block object-contain w-full h-full" />
+                  </div>
+                </div>
+              )}
+              {form.imageSquare && (
+                <div>
+                  <p className="mb-1.5 text-[10px] font-semibold tracking-[.14em] uppercase text-ink-muted font-body">Our Partners card</p>
+                  <div className="overflow-hidden bg-white border rounded-lg w-36 aspect-square border-border">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={form.imageSquare} alt="" className="object-contain w-full h-full" />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -320,7 +346,7 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
                     <div className="flex-shrink-0 w-full overflow-hidden border rounded-lg sm:w-44 border-border bg-cream" style={{ aspectRatio: "1200/250" }}>
                       {a.preview && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={a.preview} alt={a.advertiser} className="object-cover w-full h-full" />
+                        <img src={a.preview} alt={a.advertiser} className="object-contain w-full h-full" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">

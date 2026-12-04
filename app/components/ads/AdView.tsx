@@ -58,17 +58,22 @@ function AdLink({ ad, className, children }: { ad: PublicAd; className?: string;
   );
 }
 
+/**
+ * Banners always sit in a fixed frame: 1200 × 250 on larger screens and,
+ * when a mobile poster is uploaded, 600 × 300 on phones. Images that are a
+ * different shape are fitted inside the frame instead of stretching the page.
+ */
 function Banner({ ad, label }: { ad: PublicAd; label: string }) {
   const ref = useViewBeacon([ad.id]);
-  const desktop = ad.desktop || ad.square || "";
+  const frame = ad.mobile ? "aspect-[2/1] sm:aspect-[24/5]" : "aspect-[24/5]";
   return (
-    <div ref={ref}>
+    <div ref={ref} className="w-full max-w-[1200px] mx-auto">
       <Label text={label} />
       <AdLink ad={ad} className="overflow-hidden border rounded-xl border-border bg-white">
-        <picture>
-          {ad.mobile && <source media="(max-width: 640px)" srcSet={ad.mobile} />}
+        <picture className={`block w-full ${frame}`}>
+          {ad.mobile && <source media="(max-width: 639px)" srcSet={ad.mobile} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={desktop} alt={ad.alt} loading="lazy" className="block w-full h-auto" />
+          <img src={ad.desktop} alt={ad.alt} loading="lazy" className="block object-contain w-full h-full" />
         </picture>
       </AdLink>
     </div>
@@ -91,13 +96,13 @@ function Showcase({ ads, label }: { ads: PublicAd[]; label: string }) {
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-6">
         {ads.map((ad) => (
           <AdLink key={ad.id} ad={ad} className="group">
-            <div className="w-full overflow-hidden bg-white rounded-lg" style={{ aspectRatio: "1/1" }}>
+            <div className="w-full overflow-hidden bg-white border rounded-lg aspect-square border-border">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ad.square || ad.desktop}
+                src={ad.square || ""}
                 alt={ad.alt}
                 loading="lazy"
-                className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
+                className="object-contain w-full h-full transition-transform duration-300 group-hover:scale-105"
               />
             </div>
             <p className="mt-2 text-[11px] sm:text-xs font-bold leading-snug text-ink-dark font-display group-hover:text-green line-clamp-2">
