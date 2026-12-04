@@ -145,8 +145,31 @@ interface AdRow {
   priority: number;
 }
 
-function placementsOf(v: unknown): AdSlotKey[] {
-  return Array.isArray(v) ? v.filter(isAdSlotKey) : [];
+/** The ad's places. Some MySQL/MariaDB setups hand JSON columns back as text, so accept both. */
+export function placementsOf(v: unknown): AdSlotKey[] {
+  let list = v;
+  if (typeof list === "string") {
+    try {
+      list = JSON.parse(list);
+    } catch {
+      list = [];
+    }
+  }
+  return Array.isArray(list) ? [...new Set(list.filter(isAdSlotKey))] : [];
+}
+
+/**
+ * Switches the given spaces to "Our ads", so an ad that is booked and switched on
+ * actually appears. (Each space can still be set back to Google in Ad spaces.)
+ */
+export async function turnOnSpaces(placements: unknown): Promise<void> {
+  const keys = placementsOf(placements);
+  if (!keys.length) return;
+  const settings = await getAdSettings();
+  if (keys.every((k) => settings.slots[k].mode === "ours")) return;
+  const slots = { ...settings.slots };
+  for (const k of keys) slots[k] = { mode: "ours" };
+  await saveAdSettings({ ...settings, slots });
 }
 
 /** All ads that are active right now (switched on, started, not ended). One query per request. */
@@ -243,7 +266,8 @@ export function cleanAdLink(raw: unknown): string | null {
 function parseDay(v: unknown, endOfDay: boolean): Date | null {
   const s = String(v ?? "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
-  const d = new Date(`${s}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}Z`);
+  // Starts at midnight Pakistan time (the earliest of Pakistan/UK); ends at the end of the day UK time.
+  const d = new Date(endOfDay ? `${s}T23:59:59.999Z` : `${s}T00:00:00.000+05:00`);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
@@ -262,7 +286,7 @@ export function adData(body: Record<string, unknown>) {
   const placements = Array.isArray(body.placements) ? [...new Set(body.placements.filter(isAdSlotKey))] : [];
   if (placements.length === 0) return { error: "Choose at least one place for the ad to appear." } as const;
 
-  const startsAt = parseDay(body.startsAt, false) ?? new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
+  const startsAt = parseDay(body.startsAt, false) ?? new Date();
   const endsAt = body.endsAt ? parseDay(body.endsAt, true) : null;
   if (body.endsAt && !endsAt) return { error: "End date doesn't look right." } as const;
   if (endsAt && endsAt < startsAt) return { error: "The end date is before the start date." } as const;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { isAdmin } from "@/app/lib/adminAuth";
-import { adData } from "@/app/lib/ads";
+import { adData, turnOnSpaces } from "@/app/lib/ads";
 
 // PATCH - full update, or { status } alone to pause/resume
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -13,12 +13,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   try {
     if (Object.keys(body).length === 1 && "status" in body) {
-      await prisma.advertisement.update({ where: { id }, data: { status: body.status ? 1 : 0 } });
+      const ad = await prisma.advertisement.update({ where: { id }, data: { status: body.status ? 1 : 0 } });
+      if (body.status) await turnOnSpaces(ad.placements).catch(() => {});
       return NextResponse.json({ success: true });
     }
     const parsed = adData(body);
     if ("error" in parsed) return NextResponse.json(parsed, { status: 400 });
     await prisma.advertisement.update({ where: { id }, data: parsed.data });
+    if (parsed.data.status === 1) await turnOnSpaces(parsed.data.placements).catch(() => {});
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Update ad failed:", err);

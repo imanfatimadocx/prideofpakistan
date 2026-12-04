@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { isAdmin } from "@/app/lib/adminAuth";
-import { adData } from "@/app/lib/ads";
+import { adData, turnOnSpaces } from "@/app/lib/ads";
 
 // POST - create an ad
 export async function POST(req: NextRequest) {
@@ -11,6 +11,7 @@ export async function POST(req: NextRequest) {
   if ("error" in parsed) return NextResponse.json(parsed, { status: 400 });
   try {
     const ad = await prisma.advertisement.create({ data: parsed.data });
+    if (parsed.data.status === 1) await turnOnSpaces(parsed.data.placements).catch(() => {});
     return NextResponse.json({ id: ad.id });
   } catch (err) {
     console.error("Create ad failed:", err);

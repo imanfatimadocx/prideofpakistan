@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
 import { resolveImage } from "@/app/lib/images";
-import { AD_SLOTS, isAdSlotKey, statDay, type AdSlotKey } from "@/app/lib/ads";
+import { AD_SLOTS, placementsOf, statDay, type AdSlotKey } from "@/app/lib/ads";
 import PrintButton from "./PrintButton";
 
 export const dynamic = "force-dynamic";
@@ -45,9 +45,7 @@ export default async function AdReportPage({
   const views = rows.reduce((s, x) => s + x.views, 0);
   const clicks = rows.reduce((s, x) => s + x.clicks, 0);
   const rate = views ? `${((clicks / views) * 100).toFixed(2)}%` : "–";
-  const placements = ((Array.isArray(ad.placements) ? ad.placements : []) as unknown[])
-    .filter(isAdSlotKey)
-    .map((k: AdSlotKey) => AD_SLOTS[k].label);
+  const placements = placementsOf(ad.placements).map((k: AdSlotKey) => AD_SLOTS[k].label);
   const banner = resolveImage(ad.imageDesktop) ?? resolveImage(ad.imageSquare);
   const maxViews = Math.max(1, ...rows.map((x) => x.views));
 

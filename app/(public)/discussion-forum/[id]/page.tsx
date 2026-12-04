@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta, resolveImagePath, summary } from "@/app/lib/seo";
-import AdSlot from "@/app/components/ads/AdSlot";
+import LiveAdSlot from "@/app/components/ads/LiveAdSlot";
 import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
 import Topbar from "@/app/components/layout/Topbar";
@@ -182,7 +182,7 @@ export default async function NewsDetailPage({ params }: Props) {
               WhatsApp
             </a>
           </div>
-          <AdSlot slot="article" className="my-8" />
+          <LiveAdSlot slot="article" className="my-8" />
           <CommentSection entityType="news" entityId={newsId} />
         </div>
       </main>

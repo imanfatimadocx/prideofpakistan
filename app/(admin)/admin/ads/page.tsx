@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/app/lib/prisma";
 import { resolveImage } from "@/app/lib/images";
-import { AD_SLOTS, AD_SLOT_KEYS, AD_SIZES, getAdSettings, isAdSlotKey, statDay, type AdSlotKey } from "@/app/lib/ads";
+import { AD_SLOTS, AD_SLOT_KEYS, AD_SIZES, getAdSettings, placementsOf, statDay, type AdSlotKey } from "@/app/lib/ads";
 import AdsClient, { type AdminAd } from "./AdsClient";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +52,7 @@ export default async function AdminAdsPage() {
       preview: resolveImage(a.imageDesktop) ?? resolveImage(a.imageSquare) ?? "",
       altText: a.altText,
       linkUrl: a.linkUrl,
-      placements: ((Array.isArray(a.placements) ? a.placements : []) as unknown[]).filter(isAdSlotKey) as AdSlotKey[],
+      placements: placementsOf(a.placements),
       startsAt: dayString(a.startsAt),
       endsAt: dayString(a.endsAt),
       status: a.status,
