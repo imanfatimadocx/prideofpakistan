@@ -530,6 +530,8 @@ model Advertisement {
   imageDesktop String    @db.VarChar(255) // wide banner, 1200x250
   imageMobile  String    @default("") @db.VarChar(255) // 600x300, optional
   imageSquare  String    @default("") @db.VarChar(255) // 400x400, for the showcase grid
+  videoDesktop String    @default("") @db.VarChar(255) // optional video banner, 1200x250 shape (mp4/webm)
+  videoMobile  String    @default("") @db.VarChar(255) // optional video for phones, 600x300 shape
   altText      String    @default("") @db.VarChar(255)
   linkUrl      String    @default("") @db.VarChar(500)
   placements   Json // array of ad space keys, see app/lib/ads.ts

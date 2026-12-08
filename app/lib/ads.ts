@@ -32,13 +32,13 @@ export const AD_SLOTS = {
     kind: "banner",
   },
   footer_banner: {
-    label: "Above the footer – banner",
-    where: "A wide banner above the footer on every page",
+    label: "Homepage – banner below the footer",
+    where: "Homepage, a wide banner at the very bottom, below the footer",
     kind: "banner",
   },
   footer_showcase: {
-    label: "Above the footer – sponsor showcase",
-    where: "A grid of sponsor cards above the footer on every page, like Our Sponsors",
+    label: "Homepage – Our Partners",
+    where: "Homepage, a grid of sponsor logos just above the footer",
     kind: "showcase",
   },
 } as const;
@@ -136,6 +136,9 @@ export interface PublicAd {
   desktop: string;
   mobile: string | null;
   square: string | null;
+  /** Optional video banner (plays muted on a loop). */
+  video: string | null;
+  videoMobile: string | null;
   hasLink: boolean;
 }
 
@@ -146,10 +149,18 @@ interface AdRow {
   imageDesktop: string;
   imageMobile: string;
   imageSquare: string;
+  videoDesktop: string;
+  videoMobile: string;
   altText: string;
   linkUrl: string;
   placements: unknown;
   priority: number;
+}
+
+/** Only our own uploaded media (/media/...) may be used for videos. */
+function mediaPath(v: unknown): string {
+  const s = plainText(v, 255);
+  return /^\/media\/[a-z0-9/_-]+\.(mp4|webm)$/i.test(s) ? s : "";
 }
 
 /** The ad's places. Some MySQL/MariaDB setups hand JSON columns back as text, so accept both. */
@@ -196,6 +207,8 @@ const getLiveAds = cache(async function getLiveAds(): Promise<AdRow[]> {
         imageDesktop: true,
         imageMobile: true,
         imageSquare: true,
+        videoDesktop: true,
+        videoMobile: true,
         altText: true,
         linkUrl: true,
         placements: true,
@@ -217,6 +230,8 @@ function toPublic(a: AdRow): PublicAd {
     desktop: resolveImage(a.imageDesktop) ?? "",
     mobile: resolveImage(a.imageMobile),
     square: resolveImage(a.imageSquare),
+    video: a.videoDesktop || null,
+    videoMobile: a.videoMobile || null,
     hasLink: Boolean(a.linkUrl),
   };
 }
@@ -246,7 +261,7 @@ export async function getSlotPayload(slot: AdSlotKey): Promise<SlotPayload> {
   const showcase = AD_SLOTS[slot].kind === "showcase";
   const ads = candidates
     .map(toPublic)
-    .filter((a) => (showcase ? Boolean(a.square) : Boolean(a.desktop)))
+    .filter((a) => (showcase ? Boolean(a.square) : Boolean(a.desktop || a.video)))
     .slice(0, max);
 
   return ads.length ? { show: "ours", ads, label: settings.label } : none;
@@ -292,8 +307,10 @@ export function adData(body: Record<string, unknown>) {
 
   const placements = Array.isArray(body.placements) ? [...new Set(body.placements.filter(isAdSlotKey))] : [];
   if (placements.length === 0) return { error: "Choose at least one place for the ad to appear." } as const;
-  if (placements.some((k) => AD_SLOTS[k].kind === "banner") && !imageDesktop)
-    return { error: "Banner spaces need the desktop banner (1200 × 250). Upload it, or untick the banner spaces." } as const;
+  const videoDesktop = mediaPath(body.videoDesktop);
+  const videoMobile = mediaPath(body.videoMobile);
+  if (placements.some((k) => AD_SLOTS[k].kind === "banner") && !imageDesktop && !videoDesktop)
+    return { error: "Banner spaces need the desktop banner (1200 × 250) – an image or a video. Upload one, or untick the banner spaces." } as const;
   if (placements.some((k) => AD_SLOTS[k].kind === "showcase") && !plainText(body.imageSquare, 255))
     return { error: "The Our Partners showcase needs the square image (400 × 400). Upload it, or untick the showcase." } as const;
 
@@ -309,6 +326,8 @@ export function adData(body: Record<string, unknown>) {
       imageDesktop,
       imageMobile: plainText(body.imageMobile, 255),
       imageSquare: plainText(body.imageSquare, 255),
+      videoDesktop,
+      videoMobile,
       altText: plainText(body.altText, 255),
       linkUrl,
       placements,

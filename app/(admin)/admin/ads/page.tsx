@@ -13,6 +13,8 @@ type AdRow = {
   imageDesktop: string;
   imageMobile: string;
   imageSquare: string;
+  videoDesktop: string;
+  videoMobile: string;
   altText: string;
   linkUrl: string;
   placements: unknown;
@@ -49,6 +51,8 @@ export default async function AdminAdsPage() {
       imageDesktop: a.imageDesktop,
       imageMobile: a.imageMobile,
       imageSquare: a.imageSquare,
+      videoDesktop: a.videoDesktop ?? "",
+      videoMobile: a.videoMobile ?? "",
       preview: resolveImage(a.imageDesktop) ?? resolveImage(a.imageSquare) ?? "",
       altText: a.altText,
       linkUrl: a.linkUrl,

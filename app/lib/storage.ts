@@ -18,8 +18,26 @@ const TYPES: { ext: string; mime: string; test: (b: Buffer) => boolean }[] = [
 
 export const MIME_BY_EXT: Record<string, string> = {
   jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif",
-  webp: "image/webp", avif: "image/avif",
+  webp: "image/webp", avif: "image/avif", mp4: "video/mp4", webm: "video/webm",
 };
+
+const VIDEO_TYPES: { ext: string; mime: string; test: (b: Buffer) => boolean }[] = [
+  {
+    ext: "mp4",
+    mime: "video/mp4",
+    test: (b) => {
+      if (b.subarray(4, 8).toString("ascii") !== "ftyp") return false;
+      const brand = b.subarray(8, 12).toString("ascii");
+      return !/^(avi[fs]|heic|heix|mif1|msf1)$/.test(brand); // not an image in an MP4-style box
+    },
+  },
+  { ext: "webm", mime: "video/webm", test: (b) => b.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) },
+];
+
+/** Checks the real file contents — only MP4 and WebM videos pass. */
+export function detectVideo(buf: Buffer) {
+  return VIDEO_TYPES.find((t) => buf.length > 12 && t.test(buf)) ?? null;
+}
 
 /** Checks the real file contents (not the browser's claim) — only real images pass. */
 export function detectImage(buf: Buffer) {
@@ -38,6 +56,17 @@ export function uploadRoot(): string {
 export async function saveImage(buf: Buffer, folder = "general"): Promise<string> {
   const kind = detectImage(buf);
   if (!kind) throw new Error("Unsupported image type");
+  return saveMedia(buf, folder, kind);
+}
+
+/** Saves an MP4/WebM video the same way as images. Throws if it isn't one. */
+export async function saveVideo(buf: Buffer, folder = "ads"): Promise<string> {
+  const kind = detectVideo(buf);
+  if (!kind) throw new Error("Unsupported video type");
+  return saveMedia(buf, folder, kind);
+}
+
+async function saveMedia(buf: Buffer, folder: string, kind: { ext: string; mime: string }): Promise<string> {
 
   const safeFolder = folder.replace(/[^a-z0-9_-]/gi, "").toLowerCase() || "general";
   const now = new Date();

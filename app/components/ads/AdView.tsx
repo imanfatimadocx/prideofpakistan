@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PublicAd, SlotPayload } from "@/app/lib/ads";
 
 /** Counts a view once, when at least half of the ad has been on screen. */
@@ -58,23 +58,90 @@ function AdLink({ ad, className, children }: { ad: PublicAd; className?: string;
   );
 }
 
+/** True on phone-sized screens. Starts false so the server and browser agree. */
+function usePhone(enabled: boolean) {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setPhone(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [enabled]);
+  return phone;
+}
+
+function useReducedMotion() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  return reduce;
+}
+
 /**
  * Banners always sit in a fixed frame: 1200 × 250 on larger screens and,
- * when a mobile poster is uploaded, 600 × 300 on phones. Images that are a
- * different shape are fitted inside the frame instead of stretching the page.
+ * when a mobile poster or video is uploaded, 600 × 300 on phones. Images or
+ * videos of a different shape are fitted inside the frame instead of
+ * stretching the page. Videos play muted on a loop, like a moving poster.
  */
 function Banner({ ad, label }: { ad: PublicAd; label: string }) {
   const ref = useViewBeacon([ad.id]);
-  const frame = ad.mobile ? "aspect-[2/1] sm:aspect-[24/5]" : "aspect-[24/5]";
+  const hasVideo = Boolean(ad.video || ad.videoMobile);
+  const phone = usePhone(hasVideo);
+  const reduceMotion = useReducedMotion();
+
+  let media: React.ReactNode;
+  let mobileFrame: boolean;
+  if (!hasVideo) {
+    mobileFrame = Boolean(ad.mobile);
+    media = (
+      <picture className="block w-full h-full">
+        {ad.mobile && <source media="(max-width: 639px)" srcSet={ad.mobile} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={ad.desktop} alt={ad.alt} loading="lazy" className="block object-contain w-full h-full" />
+      </picture>
+    );
+  } else {
+    // Pick what suits this screen: a phone gets the mobile video, then the mobile image.
+    const useMobileVideo = phone && Boolean(ad.videoMobile);
+    const useMobileImage = phone && !ad.videoMobile && Boolean(ad.mobile);
+    const videoSrc = useMobileVideo ? ad.videoMobile : useMobileImage ? null : ad.video || ad.videoMobile;
+    const poster = (phone && ad.mobile) || ad.desktop || undefined;
+    mobileFrame = phone && (useMobileVideo || useMobileImage || (!ad.video && Boolean(ad.videoMobile)));
+    media = videoSrc ? (
+      <video
+        key={videoSrc}
+        src={videoSrc}
+        poster={poster}
+        autoPlay={!reduceMotion}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-label={ad.alt}
+        className="block object-contain w-full h-full"
+      />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={ad.mobile ?? ad.desktop} alt={ad.alt} loading="lazy" className="block object-contain w-full h-full" />
+    );
+  }
+
+  const frame = hasVideo
+    ? mobileFrame
+      ? "aspect-[2/1]"
+      : "aspect-[24/5]"
+    : mobileFrame
+      ? "aspect-[2/1] sm:aspect-[24/5]"
+      : "aspect-[24/5]";
+
   return (
     <div ref={ref} className="w-full max-w-[1200px] mx-auto">
       <Label text={label} />
-      <AdLink ad={ad} className="overflow-hidden border rounded-xl border-border bg-white">
-        <picture className={`block w-full ${frame}`}>
-          {ad.mobile && <source media="(max-width: 639px)" srcSet={ad.mobile} />}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ad.desktop} alt={ad.alt} loading="lazy" className="block object-contain w-full h-full" />
-        </picture>
+      <AdLink ad={ad} className="overflow-hidden rounded-xl">
+        <div className={`w-full ${frame}`}>{media}</div>
       </AdLink>
     </div>
   );

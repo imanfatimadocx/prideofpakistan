@@ -228,8 +228,12 @@ export default async function HomePage() {
 
         <PrideTVSection videos={videoCards} comingSoon={videoCards.length === 0} />
         <SponsorsSection />
+        {/* Our Partners: sponsor logos just above the footer */}
+        <AdSlot slot="footer_showcase" section />
       </main>
       <Footer />
+      {/* Sponsor banner below the footer */}
+      <AdSlot slot="footer_banner" section />
     </>
   )
 }

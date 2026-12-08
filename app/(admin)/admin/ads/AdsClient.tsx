@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import ImageUpload from "@/app/components/admin/ImageUpload";
 import ImageSizeCheck from "./ImageSizeCheck";
+import VideoUpload from "./VideoUpload";
 
 type SlotKey = string;
 
@@ -13,6 +14,8 @@ export interface AdminAd {
   imageDesktop: string;
   imageMobile: string;
   imageSquare: string;
+  videoDesktop: string;
+  videoMobile: string;
   preview: string;
   altText: string;
   linkUrl: string;
@@ -44,6 +47,8 @@ const emptyForm = (): FormState => ({
   imageDesktop: "",
   imageMobile: "",
   imageSquare: "",
+  videoDesktop: "",
+  videoMobile: "",
   altText: "",
   linkUrl: "",
   placements: [],
@@ -117,7 +122,7 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
 
   async function save() {
     if (!form.advertiser.trim()) return setError("Advertiser name is required.");
-    if (!form.imageDesktop && !form.imageSquare) return setError("Please upload the desktop banner (or a square image for the showcase).");
+    if (!form.imageDesktop && !form.videoDesktop && !form.imageSquare) return setError("Please upload a desktop banner (image or video), or a square logo for Our Partners.");
     if (form.placements.length === 0) return setError("Choose at least one place for the ad to appear.");
     setSaving(true);
     setError(null);
@@ -170,8 +175,15 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
     return c;
   }, [ads]);
   const shown = filter === "all" ? ads : ads.filter((a) => stateOf(a) === filter);
+  // Same choice the website makes: on phones the mobile video, then mobile image, then the desktop ones.
+  const previewVideo = previewMobile
+    ? form.videoMobile || (form.imageMobile ? "" : form.videoDesktop)
+    : form.videoDesktop || (form.imageDesktop ? "" : form.videoMobile);
   const previewBanner = previewMobile ? form.imageMobile || form.imageDesktop : form.imageDesktop;
-  const previewFrame = previewMobile && form.imageMobile ? "aspect-[2/1]" : "aspect-[24/5]";
+  const previewFrame =
+    previewMobile && (form.videoMobile || (!form.videoDesktop && form.imageMobile) || (!form.videoDesktop && !form.imageDesktop))
+      ? "aspect-[2/1]"
+      : "aspect-[24/5]";
   const unusedOurs = form.placements.filter((k) => slots.find((s) => s.key === k)?.mode !== "ours");
 
   return (
@@ -205,6 +217,20 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
           <div>
             <ImageUpload label="Square logo (400 × 400)" value={form.imageSquare || null} onChange={(url) => set("imageSquare", url)} hint="Needed for the Our Partners showcase above the footer." shape="square" />
             <ImageSizeCheck src={form.imageSquare} width={400} height={400} />
+          </div>
+        </div>
+
+        <div className="p-4 space-y-4 border border-dashed rounded-xl border-border">
+          <div>
+            <p className="text-sm font-semibold text-ink-dark font-body">Video banner (optional)</p>
+            <p className="text-xs text-ink-muted font-body">
+              A short video plays silently on a loop in the banner spaces, instead of the banner image. MP4 or WebM, under 8 MB
+              (about 10–20 seconds). The banner image above is shown while the video loads, so it&apos;s still worth uploading one.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <VideoUpload label="Desktop video (1200 × 250)" value={form.videoDesktop} onChange={(url) => set("videoDesktop", url)} width={1200} height={250} />
+            <VideoUpload label="Mobile video (600 × 300)" value={form.videoMobile} onChange={(url) => set("videoMobile", url)} hint="Optional. Phones show this instead." width={600} height={300} />
           </div>
         </div>
 
@@ -270,7 +296,7 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
           </div>
         </div>
 
-        {(form.imageDesktop || form.imageSquare) && (
+        {(form.imageDesktop || form.imageSquare || form.videoDesktop || form.videoMobile) && (
           <div>
             <div className="flex items-center gap-3 mb-2">
               <span className={labelCls + " mb-0"}>Preview (exactly as shown on the website)</span>
@@ -278,12 +304,16 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
               <button type="button" onClick={() => setPreviewMobile(true)} className={`text-xs font-semibold font-body ${previewMobile ? "text-green underline" : "text-ink-muted"}`}>Mobile</button>
             </div>
             <div className={`p-4 space-y-5 border rounded-xl bg-cream border-border ${previewMobile ? "max-w-[360px]" : ""}`}>
-              {previewBanner && (
+              {(previewBanner || previewVideo) && (
                 <div>
                   <p className="mb-1.5 text-[10px] font-semibold tracking-[.14em] uppercase text-ink-muted font-body">Banner</p>
-                  <div className={`w-full overflow-hidden bg-white border rounded-xl border-border ${previewFrame}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={previewBanner} alt="" className="block object-contain w-full h-full" />
+                  <div className={`w-full overflow-hidden rounded-xl ${previewFrame}`}>
+                    {previewVideo ? (
+                      <video key={previewVideo} src={previewVideo} poster={previewBanner || undefined} muted loop autoPlay playsInline className="block object-contain w-full h-full" />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={previewBanner} alt="" className="block object-contain w-full h-full" />
+                    )}
                   </div>
                 </div>
               )}
@@ -344,10 +374,12 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
                 <div key={a.id} className={`p-4 bg-white border border-border rounded-xl ${st === "live" ? "" : "opacity-75"}`}>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <div className="flex-shrink-0 w-full overflow-hidden border rounded-lg sm:w-44 border-border bg-cream" style={{ aspectRatio: "1200/250" }}>
-                      {a.preview && (
+                      {a.preview ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={a.preview} alt={a.advertiser} className="object-contain w-full h-full" />
-                      )}
+                      ) : a.videoDesktop || a.videoMobile ? (
+                        <video src={a.videoDesktop || a.videoMobile} muted playsInline preload="metadata" className="object-contain w-full h-full" />
+                      ) : null}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
