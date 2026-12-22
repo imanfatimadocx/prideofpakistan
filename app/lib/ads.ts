@@ -44,10 +44,12 @@ export const AD_SLOTS = {
 } as const;
 
 export type AdSlotKey = keyof typeof AD_SLOTS;
-export const AD_SLOT_KEYS = Object.keys(AD_SLOTS) as AdSlotKey[];
+// "Our Partners" (footer_showcase) is switched off: it is not on the homepage and can't be booked.
+// To bring it back, remove the filter and add its <AdSlot> to app/page.tsx again.
+export const AD_SLOT_KEYS = (Object.keys(AD_SLOTS) as AdSlotKey[]).filter((k) => k !== "footer_showcase");
 
 export function isAdSlotKey(v: unknown): v is AdSlotKey {
-  return typeof v === "string" && v in AD_SLOTS;
+  return typeof v === "string" && (AD_SLOT_KEYS as string[]).includes(v);
 }
 
 /** Recommended poster sizes, shown in admin and on the Advertise page. */

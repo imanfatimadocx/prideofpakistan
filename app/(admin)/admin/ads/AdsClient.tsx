@@ -122,7 +122,7 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
 
   async function save() {
     if (!form.advertiser.trim()) return setError("Advertiser name is required.");
-    if (!form.imageDesktop && !form.videoDesktop && !form.imageSquare) return setError("Please upload a desktop banner (image or video), or a square logo for Our Partners.");
+    if (!form.imageDesktop && !form.videoDesktop) return setError("Please upload a desktop banner (image or video).");
     if (form.placements.length === 0) return setError("Choose at least one place for the ad to appear.");
     setSaving(true);
     setError(null);
@@ -205,7 +205,7 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
             <ImageUpload label="Desktop banner (1200 × 250)" value={form.imageDesktop || null} onChange={(url) => set("imageDesktop", url)} hint="Wide banner. Needed for all banner spaces." />
             <ImageSizeCheck src={form.imageDesktop} width={1200} height={250} />
@@ -213,10 +213,6 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
           <div>
             <ImageUpload label="Mobile banner (600 × 300)" value={form.imageMobile || null} onChange={(url) => set("imageMobile", url)} hint="Optional. Phones show this instead of the desktop banner." />
             <ImageSizeCheck src={form.imageMobile} width={600} height={300} />
-          </div>
-          <div>
-            <ImageUpload label="Square logo (400 × 400)" value={form.imageSquare || null} onChange={(url) => set("imageSquare", url)} hint="Needed for the Our Partners showcase above the footer." shape="square" />
-            <ImageSizeCheck src={form.imageSquare} width={400} height={400} />
           </div>
         </div>
 
@@ -296,7 +292,7 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
           </div>
         </div>
 
-        {(form.imageDesktop || form.imageSquare || form.videoDesktop || form.videoMobile) && (
+        {(form.imageDesktop || form.videoDesktop || form.videoMobile) && (
           <div>
             <div className="flex items-center gap-3 mb-2">
               <span className={labelCls + " mb-0"}>Preview (exactly as shown on the website)</span>
@@ -314,15 +310,6 @@ export default function AdsClient({ ads: initial, slots }: { ads: AdminAd[]; slo
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={previewBanner} alt="" className="block object-contain w-full h-full" />
                     )}
-                  </div>
-                </div>
-              )}
-              {form.imageSquare && (
-                <div>
-                  <p className="mb-1.5 text-[10px] font-semibold tracking-[.14em] uppercase text-ink-muted font-body">Our Partners card</p>
-                  <div className="overflow-hidden bg-white border rounded-lg w-36 aspect-square border-border">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={form.imageSquare} alt="" className="object-contain w-full h-full" />
                   </div>
                 </div>
               )}
