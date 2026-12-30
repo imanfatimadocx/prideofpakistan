@@ -88,7 +88,7 @@ export default function ListBusinessClient() {
       <main>
         <PageHero
           eyebrow="Grow Your Reach"
-          title="List Your Business"
+          title="Request Business Listing"
           subtitle="Join Pakistan's premier Pakistani Businesses and connect with customers across the country and abroad."
         />
         <section className="py-12 bg-cream sm:py-16 lg:py-20">

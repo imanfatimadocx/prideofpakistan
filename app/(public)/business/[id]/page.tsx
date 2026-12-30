@@ -410,7 +410,7 @@ export default async function BusinessDetailPage({ params }: Props) {
                   href="/list-business"
                   className="inline-flex items-center flex-shrink-0 gap-2 px-6 py-3 mt-4 text-sm font-semibold text-white no-underline transition-colors rounded-md sm:mt-0 bg-leaf font-body hover:bg-leaf-dark"
                 >
-                  List Your Business →
+                  Request Business Listing →
                 </Link>
               </div>
               {/* Share */}

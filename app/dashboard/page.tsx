@@ -124,7 +124,7 @@ function DashboardContent() {
               desc: "Add yourself to Who Is Who",
             },
             {
-              label: "List Business",
+              label: "Request Business Listing",
               href: "/list-business",
               desc: "Add to the businesses",
             },

@@ -13,7 +13,7 @@ const NAV = [
   { label: "Discussion Forum", href: "/discussion-forum" },
   { label: "Your Stories", href: "/your-stories" },
   { label: "Pride TV", href: "/pride-tv" },
-  { label: "Partner with Us", href: "/advertise" },
+  { label: "Advertise", href: "/advertise" },
 ];
 
 export default function Navbar() {

@@ -63,9 +63,8 @@ export default function Footer() {
             <ul className="space-y-2.5 list-none">
               {[
                 { label: "Pakistani Businesses", href: "/business" },
-                { label: "List Your Business", href: "/list-business" },
+                { label: "Request Business Listing", href: "/list-business" },
                 { label: "Our Sponsors", href: "/our-sponsors" },
-                { label: "Partner with Us", href: "/advertise" },
                 { label: "Contact Us", href: "/contact" },
               ].map(({ label, href }) => (
                 <li key={label}>

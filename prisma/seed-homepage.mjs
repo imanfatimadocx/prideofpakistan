@@ -78,7 +78,7 @@ const DEFAULTS = [
     section: "page_listbusiness",
     content: {
       eyebrow: "Grow Your Reach",
-      heading: "List Your Business",
+      heading: "Request Business Listing",
       subtext:
         "Join Pakistan's premier Pakistani Businesses and connect with customers across the country and abroad.",
     },
