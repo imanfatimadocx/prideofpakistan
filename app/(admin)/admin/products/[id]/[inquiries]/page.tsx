@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
 import Link from "next/link";
+import DeleteInquiryButton from "./DeleteInquiryButton";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -112,12 +113,15 @@ export default async function ProductInquiriesPage({ params }: Props) {
                   <p className="text-sm text-ink-mid font-body leading-relaxed">
                     {inq.message}
                   </p>
+                  <div className="flex items-center justify-between gap-3">
                   <a
                     href={`mailto:${inq.email}?subject=Re: ${product.title}&body=Dear ${inq.name},%0D%0A%0D%0A`}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-leaf-dark no-underline hover:underline font-body"
                   >
                     Reply by email →
                   </a>
+                    <DeleteInquiryButton productId={product.id} inquiryId={inq.id} name={inq.name} />
+                  </div>
                 </div>
               ))}
             </div>
