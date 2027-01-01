@@ -63,7 +63,7 @@ const FALLBACKS: Record<string, PageHeroContent> = {
   },
   page_listbusiness: {
     eyebrow: "Grow Your Reach",
-    heading: "List Your Business",
+    heading: "Request Business Listing",
     subtext: "Join Pakistan's premier business directory.",
   },
   page_pridetv: {

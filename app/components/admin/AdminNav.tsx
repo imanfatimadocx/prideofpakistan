@@ -64,6 +64,14 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "Advertising",
+    items: [
+      { label: "Advertisements", href: "/admin/ads" },
+      { label: "Ad Spaces & Settings", href: "/admin/ads/settings" },
+      { label: "Advertise Page", href: "/admin/ads/advertise-page" },
+    ],
+  },
+  {
     label: "Pages",
     items: [
       { label: "Homepage", href: "/admin/homepage" },
@@ -81,6 +89,7 @@ const NAV_GROUPS = [
       { label: "Terms & Conditions", href: "/admin/pages/legal/terms" },
       { label: "Privacy Policy", href: "/admin/pages/legal/privacy" },
       { label: "Disclaimer", href: "/admin/pages/legal/disclaimer" },
+      { label: "Cookie Policy", href: "/admin/pages/legal/cookies" },
     ],
   },
 ];
@@ -123,6 +132,13 @@ const GROUP_ICONS: Record<string, JSX.Element> = {
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polygon points="23 7 16 12 23 17 23 7" />
       <rect width="15" height="14" x="1" y="5" rx="2" />
+    </svg>
+  ),
+  Advertising: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
     </svg>
   ),
   "Team & Sponsors": (
@@ -186,10 +202,10 @@ function AdminNavInner() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 border-b lg:hidden bg-green border-white/10">
+      <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 border-b lg:hidden print:hidden bg-green border-white/10">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-md bg-gold">
-            <span className="text-white font-bold text-[10px] font-display">P</span>
+          <div className="flex items-center justify-center flex-shrink-0 w-6 h-6 rounded-md bg-leaf">
+            <span className="text-green font-bold text-[10px] font-display">P</span>
           </div>
           <span className="text-sm font-bold text-white font-display">Admin Panel</span>
         </div>
@@ -214,17 +230,17 @@ function AdminNavInner() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-green z-50 flex flex-col transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+        className={`print:hidden fixed top-0 left-0 h-full w-64 bg-green z-50 flex flex-col transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Logo */}
         <div className="flex-shrink-0 px-5 py-5 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg bg-gold">
-              <span className="text-sm font-bold text-white font-display">P</span>
+            <div className="flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg bg-leaf">
+              <span className="text-sm font-bold text-green font-display">P</span>
             </div>
             <div>
               <p className="text-sm font-bold leading-tight text-white font-display">Pride of Pakistan</p>
-              <p className="text-[10px] text-gold/80 font-body mt-0.5 uppercase tracking-widest">Admin Panel</p>
+              <p className="text-[10px] text-sage/80 font-body mt-0.5 uppercase tracking-widest">Admin Panel</p>
             </div>
           </div>
         </div>
@@ -240,10 +256,10 @@ function AdminNavInner() {
             return (
               <div key={group.label} className="mb-1">
                 <div className="flex items-center gap-2 px-4 py-2">
-                  <span className={`flex-shrink-0 transition-colors ${hasActive ? "text-gold" : "text-white/35"}`}>
+                  <span className={`flex-shrink-0 transition-colors ${hasActive ? "text-sage" : "text-white/35"}`}>
                     {GROUP_ICONS[group.label]}
                   </span>
-                  <span className={`text-[10px] font-bold uppercase tracking-[.14em] font-body ${hasActive ? "text-gold" : "text-white/35"}`}>
+                  <span className={`text-[10px] font-bold uppercase tracking-[.14em] font-body ${hasActive ? "text-sage" : "text-white/35"}`}>
                     {group.label}
                   </span>
                 </div>
@@ -261,10 +277,10 @@ function AdminNavInner() {
                         className={`flex items-center gap-2.5 px-4 py-2 mx-2 rounded-lg text-[13px] font-medium font-body transition-all no-underline ${
                           active
                             ? "bg-white/15 text-white font-semibold"
-                            : "text-white/60 hover:bg-white/8 hover:text-white/90"
+                            : "text-white/60 hover:bg-white/10 hover:text-white/90"
                         }`}
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors ${active ? "bg-gold" : "bg-transparent"}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors ${active ? "bg-leaf" : "bg-transparent"}`} />
                         {label}
                       </Link>
                     );

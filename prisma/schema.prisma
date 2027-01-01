@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
+  provider  = "mysql"
   url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 // ─── ENUMS ───────────────────────────────────────────────────────────────────
@@ -240,6 +239,9 @@ model ProductInquiry {
   product    PakProduct @relation(fields: [productId], references: [id])
   name       String     @db.VarChar(100)
   email      String     @db.VarChar(255)
+  phone      String     @default("") @db.VarChar(40)
+  address    String     @default("") @db.VarChar(255)
+  buyerType  String     @default("") @db.VarChar(30)
   message    String     @db.Text
   read       Boolean    @default(false)
   createdAt  DateTime   @default(now())
@@ -439,7 +441,7 @@ model Comment {
   parent      Comment?  @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
   replies     Comment[] @relation("replies")
   likes       Int       @default(0)
-  likedBy     Json      @default("[]")
+  likedBy     Json
   createdAt   DateTime  @default(now())
 
   @@map("comments")
@@ -506,4 +508,57 @@ model VideoCategory {
   status    Int    @default(1)
 
   @@map("video_categories")
+}
+
+// ─── UPLOADED IMAGES (stored in the database) ───────────────────────────────
+model Media {
+  id        Int      @id @default(autoincrement())
+  path      String   @unique @db.VarChar(255)
+  mime      String   @db.VarChar(50)
+  size      Int
+  data      Bytes    @db.LongBlob
+  createdAt DateTime @default(now())
+
+  @@map("media")
+}
+
+// ─── ADVERTISING ──────────────────────────────────────────────────────────────
+// Sponsor ads managed in Admin > Advertising. Which spaces show "our ads" or a
+// Google ad is stored in page_content under the key "ad_settings".
+
+model Advertisement {
+  id           Int       @id @default(autoincrement())
+  title        String    @db.VarChar(255) // internal name, e.g. "HBL Ramadan campaign"
+  advertiser   String    @db.VarChar(255)
+  imageDesktop String    @db.VarChar(255) // wide banner, 1200x250
+  imageMobile  String    @default("") @db.VarChar(255) // 600x300, optional
+  imageSquare  String    @default("") @db.VarChar(255) // 400x400, for the showcase grid
+  videoDesktop String    @default("") @db.VarChar(255) // optional video banner, 1200x250 shape (mp4/webm)
+  videoMobile  String    @default("") @db.VarChar(255) // optional video for phones, 600x300 shape
+  altText      String    @default("") @db.VarChar(255)
+  linkUrl      String    @default("") @db.VarChar(500)
+  placements   Json // array of ad space keys, see app/lib/ads.ts
+  startsAt     DateTime  @default(now())
+  endsAt       DateTime?
+  status       Int       @default(1) // 1 = active, 0 = paused
+  priority     Int       @default(1) // 1 = normal, 2 = high (shown more often)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  stats        AdStat[]
+
+  @@index([status])
+  @@map("advertisements")
+}
+
+model AdStat {
+  id     Int           @id @default(autoincrement())
+  adId   Int
+  day    DateTime      @db.Date
+  views  Int           @default(0)
+  clicks Int           @default(0)
+  ad     Advertisement @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@unique([adId, day])
+  @@index([day])
+  @@map("ad_stats")
 }

@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import { BUYER_TYPES } from "@/app/lib/buyerTypes";
+
+const EMPTY = { name: "", email: "", phone: "", address: "", buyerType: "", message: "" };
 
 export default function ProductInquiryForm({
   productId,
@@ -8,14 +11,14 @@ export default function ProductInquiryForm({
   productId: number;
   productTitle: string;
 }) {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState(EMPTY);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+    if (Object.values(form).some((v) => !v.trim())) {
       setError("All fields are required.");
       return;
     }
@@ -32,7 +35,7 @@ export default function ProductInquiryForm({
         return;
       }
       setSent(true);
-      setForm({ name: "", email: "", message: "" });
+      setForm(EMPTY);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -61,7 +64,7 @@ export default function ProductInquiryForm({
             </p>
             <button
               onClick={() => setSent(false)}
-              className="text-xs text-gold font-semibold font-body hover:underline mt-3 block mx-auto"
+              className="text-xs text-leaf-dark font-semibold font-body hover:underline mt-3 block mx-auto"
             >
               Send another message
             </button>
@@ -85,7 +88,7 @@ export default function ProductInquiryForm({
                     setForm((f) => ({ ...f, name: e.target.value }))
                   }
                   placeholder="Your name"
-                  className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-gold transition-colors"
+                  className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-leaf transition-colors"
                 />
               </div>
               <div>
@@ -99,10 +102,60 @@ export default function ProductInquiryForm({
                     setForm((f) => ({ ...f, email: e.target.value }))
                   }
                   placeholder="Your email"
-                  className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-gold transition-colors"
+                  className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-leaf transition-colors"
                 />
               </div>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="inq-phone" className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5 font-body">
+                  Phone number
+                </label>
+                <input
+                  id="inq-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={40}
+                  value={form.phone}
+                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  placeholder="Include your country code"
+                  className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-leaf transition-colors"
+                />
+              </div>
+              <div>
+                <label htmlFor="inq-address" className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5 font-body">
+                  Address
+                </label>
+                <input
+                  id="inq-address"
+                  type="text"
+                  autoComplete="street-address"
+                  maxLength={255}
+                  value={form.address}
+                  onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+                  placeholder="Street, city, country"
+                  className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-leaf transition-colors"
+                />
+              </div>
+            </div>
+            <fieldset>
+              <legend className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5 font-body">I am a</legend>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                {BUYER_TYPES.map((type) => (
+                  <label key={type} className="flex items-center gap-2 text-sm cursor-pointer text-ink-mid font-body">
+                    <input
+                      type="radio"
+                      name="buyerType"
+                      value={type}
+                      checked={form.buyerType === type}
+                      onChange={() => setForm((f) => ({ ...f, buyerType: type }))}
+                      className="accent-leaf"
+                    />
+                    {type}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <div>
               <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5 font-body">
                 Message
@@ -114,13 +167,13 @@ export default function ProductInquiryForm({
                 }
                 rows={4}
                 placeholder="Enter your enquiry here…"
-                className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-gold transition-colors resize-none"
+                className="w-full px-3 py-2.5 text-sm border border-border rounded-md font-body focus:outline-none focus:border-leaf transition-colors resize-none"
               />
             </div>
             <button
               type="submit"
               disabled={sending}
-              className="w-full bg-gold text-white rounded-md py-3 text-sm font-semibold font-body hover:bg-gold-light hover:text-ink-dark transition-colors disabled:opacity-50"
+              className="w-full bg-leaf text-white rounded-md py-3 text-sm font-semibold font-body hover:bg-leaf-dark transition-colors disabled:opacity-50"
             >
               {sending ? "Sending…" : "Send Enquiry"}
             </button>

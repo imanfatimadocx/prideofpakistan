@@ -35,3 +35,20 @@ export async function PATCH(
   });
   return NextResponse.json({ success: true });
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  if (!(await adminCheck()))
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  const { id } = await params;
+  const inquiryId = Number(req.nextUrl.searchParams.get("inquiryId"));
+  if (!Number.isInteger(inquiryId) || inquiryId < 1)
+    return NextResponse.json({ error: "Invalid enquiry" }, { status: 400 });
+  const { count } = await prisma.productInquiry.deleteMany({
+    where: { id: inquiryId, productId: Number(id) },
+  });
+  if (!count) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ success: true });
+}
