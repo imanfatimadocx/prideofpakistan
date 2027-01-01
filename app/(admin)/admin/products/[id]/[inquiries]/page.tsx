@@ -93,6 +93,22 @@ export default async function ProductInquiriesPage({ params }: Props) {
                       })}
                     </p>
                   </div>
+                  {(inq.buyerType || inq.phone || inq.address) && (
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs font-body">
+                      {[
+                        ["Type", inq.buyerType],
+                        ["Phone", inq.phone],
+                        ["Address", inq.address],
+                      ]
+                        .filter(([, value]) => value)
+                        .map(([label, value]) => (
+                          <div key={label} className="contents">
+                            <dt className="text-ink-muted">{label}</dt>
+                            <dd className="text-ink-dark break-words">{value}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                  )}
                   <p className="text-sm text-ink-mid font-body leading-relaxed">
                     {inq.message}
                   </p>

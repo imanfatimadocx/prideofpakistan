@@ -416,6 +416,21 @@ export default function BusinessPageClient({ businesses, categories, hero }: Pro
               )}
             </>
           )}
+
+          <div className="p-6 mt-10 border bg-green/5 border-green/20 rounded-xl sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <h2 className="mb-1 text-lg font-bold font-display text-green">Have a business of your own?</h2>
+              <p className="text-sm text-ink-mid font-body">
+                Get listed on Pride of Pakistan and reach people across the country and around the world.
+              </p>
+            </div>
+            <Link
+              href="/list-business"
+              className="inline-flex items-center flex-shrink-0 gap-2 px-6 py-3 mt-4 text-sm font-semibold text-white no-underline transition-colors rounded-md sm:mt-0 bg-leaf font-body hover:bg-leaf-dark"
+            >
+              Request Your Business Listing →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

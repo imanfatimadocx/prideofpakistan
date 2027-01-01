@@ -239,6 +239,9 @@ model ProductInquiry {
   product    PakProduct @relation(fields: [productId], references: [id])
   name       String     @db.VarChar(100)
   email      String     @db.VarChar(255)
+  phone      String     @default("") @db.VarChar(40)
+  address    String     @default("") @db.VarChar(255)
+  buyerType  String     @default("") @db.VarChar(30)
   message    String     @db.Text
   read       Boolean    @default(false)
   createdAt  DateTime   @default(now())
