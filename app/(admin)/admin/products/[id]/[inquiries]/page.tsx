@@ -120,7 +120,7 @@ export default async function ProductInquiriesPage({ params }: Props) {
                   >
                     Reply by email →
                   </a>
-                    <DeleteInquiryButton productId={product.id} inquiryId={inq.id} name={inq.name} />
+                    <DeleteInquiryButton productId={productId} inquiryId={inq.id} name={inq.name} />
                   </div>
                 </div>
               ))}
