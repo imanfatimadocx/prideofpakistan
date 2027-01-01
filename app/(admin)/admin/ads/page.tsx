@@ -89,7 +89,7 @@ export default async function AdminAdsPage() {
           </Link>
         </div>
         <p className="mb-8 text-sm text-ink-muted font-body">
-          Sponsor ads you arrange directly. An ad only shows in spaces set to <strong>Our ads</strong> in{" "}
+           An ad only shows in spaces set to <strong>Our ads</strong> in{" "}
           <Link href="/admin/ads/settings" className="text-leaf-dark hover:underline">Ad spaces &amp; settings</Link>.
           Poster sizes: desktop {AD_SIZES.desktop}, mobile {AD_SIZES.mobile}.
         </p>

@@ -48,7 +48,7 @@ export default function AdSettingsClient({ settings: initial, slots }: { setting
       <div>
         <h2 className="text-lg font-bold font-display text-green">Ad spaces</h2>
         <p className="mt-1 text-xs text-ink-muted font-body">
-          <strong>Our ads</strong> shows the sponsor ads you add in Advertisements (the space stays empty if none are booked).{" "}
+          <strong>Our ads</strong> shows the paid ads you add in Advertisements (the space stays empty if none are booked).{" "}
           <strong>Google ads</strong> leaves the space to Google, which places its automatic ads around the page as usual.
         </p>
       </div>
